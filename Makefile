@@ -57,6 +57,10 @@ create_environment:
 data: requirements
 	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run python agent_system_test/dataset.py
 
+## Run the local KYC agent
+.PHONY: agent
+agent: requirements
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run python agent_system_test/agent.py
 
 #################################################################################
 # Self Documenting Commands                                                     #
