@@ -4,7 +4,9 @@
 
 PROJECT_NAME = agent-test
 PYTHON_VERSION = 3.12
-PYTHON_INTERPRETER = python
+PYTHON_INTERPRETER = python3
+UV = uv
+UV_ENV = .venv-$(shell uname -s 2>/dev/null || echo windows)
 
 #################################################################################
 # COMMANDS                                                                      #
@@ -14,10 +16,7 @@ PYTHON_INTERPRETER = python
 ## Install Python dependencies
 .PHONY: requirements
 requirements:
-	$(PYTHON_INTERPRETER) -m pip install -U pip
-	$(PYTHON_INTERPRETER) -m pip install -r requirements.txt
-	
-
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) sync
 
 
 ## Delete all compiled Python files
@@ -30,25 +29,21 @@ clean:
 ## Lint using ruff (use `make format` to do formatting)
 .PHONY: lint
 lint:
-	ruff format --check
-	ruff check
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run ruff format --check
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run ruff check
 
 ## Format source code with ruff
 .PHONY: format
 format:
-	ruff check --fix
-	ruff format
-
-
-
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run ruff check --fix
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run ruff format
 
 
 ## Set up Python interpreter environment
 .PHONY: create_environment
 create_environment:
-	@bash -c "if [ ! -z `which virtualenvwrapper.sh` ]; then source `which virtualenvwrapper.sh`; mkvirtualenv $(PROJECT_NAME) --python=$(PYTHON_INTERPRETER); else mkvirtualenv.bat $(PROJECT_NAME) --python=$(PYTHON_INTERPRETER); fi"
-	@echo ">>> New virtualenv created. Activate with:\nworkon $(PROJECT_NAME)"
-	
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) venv --python $(PYTHON_VERSION)
+	@echo ">>> New venv created at $(UV_ENV). Activate with $(UV_ENV)/Scripts/activate (Windows) or source $(UV_ENV)/bin/activate (Unix)"
 
 
 
@@ -60,7 +55,7 @@ create_environment:
 ## Make dataset
 .PHONY: data
 data: requirements
-	$(PYTHON_INTERPRETER) agent_system_test/dataset.py
+	UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run python agent_system_test/dataset.py
 
 
 #################################################################################
@@ -79,4 +74,4 @@ endef
 export PRINT_HELP_PYSCRIPT
 
 help:
-	@$(PYTHON_INTERPRETER) -c "${PRINT_HELP_PYSCRIPT}" < $(MAKEFILE_LIST)
+	@UV_PROJECT_ENVIRONMENT=$(UV_ENV) $(UV) run python -c "${PRINT_HELP_PYSCRIPT}" < $(MAKEFILE_LIST)

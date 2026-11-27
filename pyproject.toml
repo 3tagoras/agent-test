@@ -16,7 +16,17 @@ classifiers = [
     "License :: OSI Approved :: MIT License"
 ]
 requires-python = "~=3.12.0"
-
+dependencies = [
+    "loguru>=0.8.0",
+    "neo4j>=5.28.1",
+    "neo4j-rust-ext>=5.28.1.0",
+    "numpy>=2.3.0",
+    "ollama>=0.5.1",
+    "openai-agents>=0.0.17",
+    "python-dotenv>=1.1.0",
+    "tqdm>=4.70.1",
+    "typer>=0.29.3",
+]
 
 [tool.ruff]
 line-length = 99
